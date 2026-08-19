@@ -1,0 +1,29 @@
+{
+  "name": "academic-file-handler",
+  "version": "1.0.0",
+  "description": "Professional PYQs and Lecture Notes File Management System with Node.js, Express, Multer, and CORS",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": [
+    "file-handler",
+    "multer",
+    "cors",
+    "express",
+    "pyq",
+    "notes",
+    "academic-vault"
+  ],
+  "author": "Antigravity",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "multer": "^1.4.5-lts.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}

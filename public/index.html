@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduVault | Academic PYQs & Notes File Handler</title>
+  <meta name="description" content="Clean, high-performance academic file management hub for Previous Year Questions (PYQs) and Lecture Notes.">
+  
+  <!-- Google Fonts: Inter & Outfit & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons for crisp UI symbols -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Top Navigation Header -->
+    <header class="top-header">
+      <div class="header-inner container">
+        <div class="brand-section">
+          <div class="brand-logo">
+            <i class="fa-solid fa-graduation-cap"></i>
+          </div>
+          <div class="brand-info">
+            <div class="brand-title-wrap">
+              <h1 class="brand-title">EduVault</h1>
+              <span class="brand-badge">Academic File Hub</span>
+            </div>
+            <p class="brand-subtitle">Smart PYQs & Lecture Notes File Management</p>
+          </div>
+        </div>
+
+        <div class="header-search-bar">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          <input type="text" id="globalSearchInput" placeholder="Search by subject, title, unit, year, or tag (Press '/' to focus)..." autocomplete="off">
+          <button class="clear-search-btn" id="clearSearchBtn" title="Clear search" style="display: none;">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+          <span class="search-shortcut-badge">/</span>
+        </div>
+
+        <div class="header-actions">
+          <div class="server-status-pill" title="Backend Server Status">
+            <span class="status-dot"></span>
+            <span class="status-text">Server Online</span>
+          </div>
+          <button class="btn btn-primary" id="openUploadModalBtn">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span>Upload Resource</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main-content container">
+      
+      <!-- Analytics / Stats Bar -->
+      <section class="stats-grid">
+        <div class="stat-card stat-total">
+          <div class="stat-icon-wrap">
+            <i class="fa-solid fa-folder-open"></i>
+          </div>
+          <div class="stat-details">
+            <span class="stat-label">Total Resources</span>
+            <h2 class="stat-value" id="statTotalFiles">--</h2>
+          </div>
+          <div class="stat-meta">
+            <span class="stat-subtext" id="statTotalSize">-- Storage</span>
+          </div>
+        </div>
+
+        <div class="stat-card stat-pyq">
+          <div class="stat-icon-wrap">
+            <i class="fa-solid fa-scroll"></i>
+          </div>
+          <div class="stat-details">
+            <span class="stat-label">PYQ Papers</span>
+            <h2 class="stat-value" id="statPyqCount">--</h2>
+          </div>
+          <div class="stat-meta">
+            <span class="stat-subtext">Exam archives</span>
+          </div>
+        </div>
+
+        <div class="stat-card stat-notes">
+          <div class="stat-icon-wrap">
+            <i class="fa-solid fa-book-bookmark"></i>
+          </div>
+          <div class="stat-details">
+            <span class="stat-label">Lecture Notes</span>
+            <h2 class="stat-value" id="statNotesCount">--</h2>
+          </div>
+          <div class="stat-meta">
+            <span class="stat-subtext">Unit study guides</span>
+          </div>
+        </div>
+
+        <div class="stat-card stat-activity">
+          <div class="stat-icon-wrap">
+            <i class="fa-solid fa-download"></i>
+          </div>
+          <div class="stat-details">
+            <span class="stat-label">Total Downloads</span>
+            <h2 class="stat-value" id="statTotalDownloads">--</h2>
+          </div>
+          <div class="stat-meta">
+            <span class="stat-subtext" id="statTotalViews">-- views</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Control Toolbar: Tabs & Advanced Filters -->
+      <section class="toolbar-section">
+        <div class="toolbar-top">
+          <!-- Category Tabs -->
+          <div class="category-tabs" role="tablist">
+            <button class="tab-btn active" data-category="all" id="tabAll">
+              <i class="fa-solid fa-layer-group"></i>
+              <span>All Documents</span>
+              <span class="tab-count" id="countAllBadge">0</span>
+            </button>
+            <button class="tab-btn tab-pyq" data-category="pyq" id="tabPyq">
+              <i class="fa-solid fa-scroll"></i>
+              <span>PYQs Vault</span>
+              <span class="tab-count" id="countPyqBadge">0</span>
+            </button>
+            <button class="tab-btn tab-notes" data-category="notes" id="tabNotes">
+              <i class="fa-solid fa-book-open"></i>
+              <span>Lecture Notes</span>
+              <span class="tab-count" id="countNotesBadge">0</span>
+            </button>
+          </div>
+
+          <!-- View Switcher & Reload -->
+          <div class="toolbar-right-actions">
+            <div class="view-switch-group">
+              <button class="view-switch-btn active" id="viewGridBtn" title="Grid View">
+                <i class="fa-solid fa-table-cells-large"></i>
+              </button>
+              <button class="view-switch-btn" id="viewTableBtn" title="Table View">
+                <i class="fa-solid fa-list"></i>
+              </button>
+            </div>
+            <button class="btn-icon" id="refreshBtn" title="Refresh files list">
+              <i class="fa-solid fa-arrows-rotate"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Dropdowns Row -->
+        <div class="filters-row">
+          <div class="filter-item">
+            <label for="filterSubject"><i class="fa-solid fa-book"></i> Subject</label>
+            <select id="filterSubject" class="custom-select">
+              <option value="all">All Subjects</option>
+            </select>
+          </div>
+
+          <div class="filter-item">
+            <label for="filterSemester"><i class="fa-solid fa-timeline"></i> Semester</label>
+            <select id="filterSemester" class="custom-select">
+              <option value="all">All Semesters</option>
+              <option value="Semester 1">Semester 1</option>
+              <option value="Semester 2">Semester 2</option>
+              <option value="Semester 3">Semester 3</option>
+              <option value="Semester 4">Semester 4</option>
+              <option value="Semester 5">Semester 5</option>
+              <option value="Semester 6">Semester 6</option>
+              <option value="Semester 7">Semester 7</option>
+              <option value="Semester 8">Semester 8</option>
+            </select>
+          </div>
+
+          <div class="filter-item">
+            <label for="filterBranch"><i class="fa-solid fa-microchip"></i> Branch / Dept</label>
+            <select id="filterBranch" class="custom-select">
+              <option value="all">All Branches</option>
+              <option value="Computer Science (CSE)">Computer Science (CSE)</option>
+              <option value="Information Technology (IT)">Information Technology (IT)</option>
+              <option value="Electronics & Comm (ECE)">Electronics & Comm (ECE)</option>
+              <option value="Electrical (EE)">Electrical (EE)</option>
+              <option value="Mechanical (ME)">Mechanical (ME)</option>
+              <option value="Civil (CE)">Civil (CE)</option>
+            </select>
+          </div>
+
+          <div class="filter-item">
+            <label for="filterSort"><i class="fa-solid fa-arrow-down-short-wide"></i> Sort By</label>
+            <select id="filterSort" class="custom-select">
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="downloads">Most Downloaded</option>
+              <option value="views">Most Viewed</option>
+              <option value="name-asc">Title (A - Z)</option>
+              <option value="size-desc">Size (Large to Small)</option>
+              <option value="size-asc">Size (Small to Large)</option>
+            </select>
+          </div>
+
+          <div class="filter-item filter-reset-wrap">
+            <button class="btn btn-secondary btn-sm" id="resetFiltersBtn">
+              <i class="fa-solid fa-filter-circle-xmark"></i>
+              <span>Reset</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Filter Indicator Bar -->
+        <div class="active-filters-bar" id="activeFiltersBar" style="display: none;">
+          <span class="active-filter-label">Active Filters:</span>
+          <div class="active-tags-container" id="activeTagsContainer"></div>
+          <button class="clear-all-pill-btn" id="clearAllFiltersBtn">Clear all</button>
+        </div>
+      </section>
+
+      <!-- Files Display Section -->
+      <section class="files-container-section">
+        <div class="files-header">
+          <div class="results-count-wrap">
+            <span class="results-text">Showing <strong id="displayedCount">0</strong> files</span>
+          </div>
+        </div>
+
+        <!-- Loading State -->
+        <div class="loading-state" id="loadingState">
+          <div class="spinner"></div>
+          <p>Loading academic documents...</p>
+        </div>
+
+        <!-- Grid View Mode -->
+        <div class="files-grid" id="filesGridView"></div>
+
+        <!-- Table View Mode -->
+        <div class="files-table-wrapper" id="filesTableView" style="display: none;">
+          <table class="custom-table">
+            <thead>
+              <tr>
+                <th>Document Details</th>
+                <th>Category</th>
+                <th>Subject & Sem</th>
+                <th>Academic Focus</th>
+                <th>Size</th>
+                <th>Stats</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="filesTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState" style="display: none;">
+          <div class="empty-icon-wrap">
+            <i class="fa-solid fa-folder-open"></i>
+          </div>
+          <h3 class="empty-title">No Academic Files Found</h3>
+          <p class="empty-desc">No files match your current filter or search criteria. Try modifying your filters or upload a new resource.</p>
+          <button class="btn btn-primary" id="emptyUploadBtn">
+            <i class="fa-solid fa-plus"></i> Upload Document Now
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div class="container footer-inner">
+        <div class="footer-left">
+          <span>EduVault File Management Engine &bull; Powered by Express, Multer & CORS</span>
+        </div>
+        <div class="footer-right">
+          <span>Clean &amp; High-Speed Document Vault</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- MODAL 1: Upload Document Modal                 -->
+  <!-- ============================================== -->
+  <div class="modal-overlay" id="uploadModal" aria-hidden="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <div class="modal-icon-badge">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+          </div>
+          <div>
+            <h3 class="modal-title">Upload Academic Resource</h3>
+            <p class="modal-subtitle">Categorize and share Previous Year Papers or Subject Notes</p>
+          </div>
+        </div>
+        <button class="modal-close-btn" id="closeUploadModalBtn">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="uploadForm" enctype="multipart/form-data">
+        <div class="modal-body">
+          
+          <!-- Category Selector Radio Cards -->
+          <div class="form-group">
+            <label class="form-label required">Select Resource Category</label>
+            <div class="category-selector-grid">
+              <label class="category-choice-card active" id="choicePyqCard">
+                <input type="radio" name="category" value="pyq" checked>
+                <div class="category-choice-content">
+                  <div class="choice-icon pyq-icon">
+                    <i class="fa-solid fa-scroll"></i>
+                  </div>
+                  <div class="choice-text">
+                    <span class="choice-title">Previous Year Question (PYQ)</span>
+                    <span class="choice-desc">Exam question papers, model answer keys, semester test sets</span>
+                  </div>
+                </div>
+              </label>
+
+              <label class="category-choice-card" id="choiceNotesCard">
+                <input type="radio" name="category" value="notes">
+                <div class="category-choice-content">
+                  <div class="choice-icon notes-icon">
+                    <i class="fa-solid fa-book-open"></i>
+                  </div>
+                  <div class="choice-text">
+                    <span class="choice-title">Lecture Notes &amp; Guides</span>
+                    <span class="choice-desc">Unit-wise notes, chapter summaries, faculty slides, handwritten PDFs</span>
+                  </div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Drag and Drop Dropzone -->
+          <div class="form-group">
+            <label class="form-label required">Select Document / File</label>
+            <div class="dropzone" id="uploadDropzone">
+              <input type="file" id="fileInput" name="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.png,.jpg,.jpeg,.webp,.zip" required>
+              <div class="dropzone-inner" id="dropzoneDefaultState">
+                <div class="dropzone-icon">
+                  <i class="fa-solid fa-cloud-arrow-up"></i>
+                </div>
+                <h4 class="dropzone-heading">Drag and drop your file here, or <span class="dropzone-browse">browse</span></h4>
+                <p class="dropzone-hint">Supported: PDF, Word (DOC/DOCX), PPTX, Images, TXT, ZIP (Max 50MB)</p>
+              </div>
+
+              <!-- Selected File Preview in Dropzone -->
+              <div class="dropzone-file-selected" id="dropzoneFileSelected" style="display: none;">
+                <div class="selected-file-icon" id="selectedFileIcon">
+                  <i class="fa-solid fa-file-pdf"></i>
+                </div>
+                <div class="selected-file-details">
+                  <span class="selected-file-name" id="selectedFileName">filename.pdf</span>
+                  <span class="selected-file-size" id="selectedFileSize">2.4 MB</span>
+                </div>
+                <button type="button" class="btn-remove-selected-file" id="removeSelectedFileBtn" title="Remove selected file">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Metadata Fields -->
+          <div class="form-row">
+            <div class="form-group col-12">
+              <label for="formTitle" class="form-label required">Document Title</label>
+              <input type="text" id="formTitle" name="title" class="form-control" placeholder="e.g., Data Structures & Algorithms End-Semester 2023 Solved Paper" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col-6">
+              <label for="formSubject" class="form-label required">Subject Name</label>
+              <input type="text" id="formSubject" name="subject" class="form-control" placeholder="e.g., Data Structures & Algorithms, Operating Systems" required>
+            </div>
+
+            <div class="form-group col-6">
+              <label for="formSemester" class="form-label required">Semester</label>
+              <select id="formSemester" name="semester" class="form-control" required>
+                <option value="Semester 1">Semester 1</option>
+                <option value="Semester 2">Semester 2</option>
+                <option value="Semester 3" selected>Semester 3</option>
+                <option value="Semester 4">Semester 4</option>
+                <option value="Semester 5">Semester 5</option>
+                <option value="Semester 6">Semester 6</option>
+                <option value="Semester 7">Semester 7</option>
+                <option value="Semester 8">Semester 8</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col-6">
+              <label for="formBranch" class="form-label required">Branch / Department</label>
+              <select id="formBranch" name="branch" class="form-control" required>
+                <option value="Computer Science (CSE)">Computer Science (CSE)</option>
+                <option value="Information Technology (IT)">Information Technology (IT)</option>
+                <option value="Electronics & Comm (ECE)">Electronics & Comm (ECE)</option>
+                <option value="Electrical (EE)">Electrical (EE)</option>
+                <option value="Mechanical (ME)">Mechanical (ME)</option>
+                <option value="Civil (CE)">Civil (CE)</option>
+                <option value="General Engineering">General Engineering</option>
+              </select>
+            </div>
+
+            <!-- Dynamic PYQ fields -->
+            <div class="form-group col-6 dynamic-field-pyq" id="fieldPyqYearWrap">
+              <label for="formYear" class="form-label required">Exam Year</label>
+              <select id="formYear" name="year" class="form-control">
+                <option value="2025">2025</option>
+                <option value="2024" selected>2024</option>
+                <option value="2023">2023</option>
+                <option value="2022">2022</option>
+                <option value="2021">2021</option>
+                <option value="2020">2020</option>
+                <option value="2019">2019</option>
+                <option value="2018">2018</option>
+              </select>
+            </div>
+
+            <!-- Dynamic Notes fields -->
+            <div class="form-group col-6 dynamic-field-notes" id="fieldNotesUnitWrap" style="display: none;">
+              <label for="formUnit" class="form-label required">Unit / Module</label>
+              <input type="text" id="formUnit" name="unit" class="form-control" placeholder="e.g. Unit 3: Graph Algorithms, Complete Syllabus">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <!-- Exam Type for PYQ -->
+            <div class="form-group col-6 dynamic-field-pyq" id="fieldPyqExamTypeWrap">
+              <label for="formExamType" class="form-label">Exam Type</label>
+              <select id="formExamType" name="examType" class="form-control">
+                <option value="End-Semester" selected>End-Semester Regular</option>
+                <option value="Mid-Semester">Mid-Semester / Internal</option>
+                <option value="Class Test / Quiz">Class Test / Quiz</option>
+                <option value="Supplementary / Backlog">Supplementary / Backlog</option>
+                <option value="Model Paper">Model Paper</option>
+              </select>
+            </div>
+
+            <div class="form-group col-6">
+              <label for="formAuthor" class="form-label">Author / Faculty / Contributor</label>
+              <input type="text" id="formAuthor" name="author" class="form-control" placeholder="e.g. Prof. Sharma / Dept Examination Cell">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="formTags" class="form-label">Tags / Keywords (comma-separated)</label>
+            <input type="text" id="formTags" name="tags" class="form-control" placeholder="e.g. Trees, Dynamic Programming, Solved, MidSem">
+          </div>
+
+          <div class="form-group">
+            <label for="formDescription" class="form-label">Short Description / Remarks</label>
+            <textarea id="formDescription" name="description" rows="2" class="form-control" placeholder="Brief outline of covered topics, questions, or key formulas..."></textarea>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="upload-progress-container" id="uploadProgressWrap" style="display: none;">
+            <div class="progress-info">
+              <span class="progress-status-text" id="progressStatusText">Uploading document...</span>
+              <span class="progress-percent-text" id="progressPercentText">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-bar" id="progressBar"></div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelUploadBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="submitUploadBtn">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span>Upload Document</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- MODAL 2: Document Preview Modal                -->
+  <!-- ============================================== -->
+  <div class="modal-overlay" id="previewModal" aria-hidden="true">
+    <div class="modal-card modal-xl preview-modal-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <div class="modal-icon-badge" id="previewCategoryBadge">
+            <i class="fa-solid fa-file-lines"></i>
+          </div>
+          <div>
+            <h3 class="modal-title" id="previewModalTitle">Document Preview</h3>
+            <p class="modal-subtitle" id="previewModalMeta">Subject &bull; Size</p>
+          </div>
+        </div>
+        <div class="modal-header-actions">
+          <a href="#" id="previewDownloadBtn" class="btn btn-primary btn-sm" download>
+            <i class="fa-solid fa-download"></i>
+            <span>Download</span>
+          </a>
+          <button class="modal-close-btn" id="closePreviewModalBtn">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="preview-modal-body">
+        <div class="preview-frame-wrap" id="previewFrameContainer">
+          <iframe id="previewIframe" src="about:blank" title="Document Preview Frame"></iframe>
+          <div class="preview-loading" id="previewLoading">
+            <div class="spinner"></div>
+            <p>Loading document preview...</p>
+          </div>
+        </div>
+        
+        <!-- Document Details Bar -->
+        <div class="preview-details-bar">
+          <div class="preview-detail-item">
+            <span class="detail-label">Category:</span>
+            <span class="detail-val badge" id="previewCategory">PYQ</span>
+          </div>
+          <div class="preview-detail-item">
+            <span class="detail-label">Subject:</span>
+            <span class="detail-val" id="previewSubject">--</span>
+          </div>
+          <div class="preview-detail-item">
+            <span class="detail-label">Semester:</span>
+            <span class="detail-val" id="previewSemester">--</span>
+          </div>
+          <div class="preview-detail-item">
+            <span class="detail-label">Branch:</span>
+            <span class="detail-val" id="previewBranch">--</span>
+          </div>
+          <div class="preview-detail-item">
+            <span class="detail-label">Focus / Year:</span>
+            <span class="detail-val" id="previewFocus">--</span>
+          </div>
+          <div class="preview-detail-item">
+            <span class="detail-label">Uploaded By:</span>
+            <span class="detail-val" id="previewAuthor">--</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- MODAL 3: Delete Confirmation Modal             -->
+  <!-- ============================================== -->
+  <div class="modal-overlay" id="deleteModal" aria-hidden="true">
+    <div class="modal-card modal-sm">
+      <div class="modal-header delete-modal-header">
+        <div class="modal-icon-badge danger-badge">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+          <h3 class="modal-title">Delete Document?</h3>
+          <p class="modal-subtitle">This action cannot be undone</p>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <p class="delete-warning-text">
+          Are you sure you want to permanently remove <strong id="deleteFileTitle">"Document"</strong> from the academic vault? Both the physical file and catalog metadata will be deleted.
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelDeleteBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+          <i class="fa-solid fa-trash-can"></i>
+          <span>Confirm Delete</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- JavaScript Application Files -->
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
